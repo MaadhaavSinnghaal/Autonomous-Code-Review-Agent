@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autonomous AI Code Review Platform</title>
+  <!-- Google Fonts for Monospace and Sans-Serif UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dark-theme">
+  <!-- Top Platform Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="brand-logo">
+        <!-- <svg height="24" viewBox="0 0 16 16" width="24" fill="currentColor"> -->
+          <!-- <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 01-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 010 8c0-4.42 3.58-8 8-8z"></path> -->
+        <!-- </svg> -->
+      </div>
+      <span class="app-title">Autonomous Code Review</span>
+      <span class="status-badge status-ready" id="system-status">
+        <span class="status-dot"></span> System Ready
+      </span>
+    </div>
+
+    <div class="header-right">
+      <div class="theme-indicator" title="GitHub Dark Theme Active">
+        <svg height="16" viewBox="0 0 16 16" width="16" fill="currentColor"><path d="M8 12a4 4 0 100-8 4 4 0 000 8zM8 0a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0V.75A.75.75 0 018 0zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 018 13zM4.22 4.22a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.06L4.22 5.28a.75.75 0 010-1.06zm8.486 8.486a.75.75 0 011.06 0l1.06 1.061a.75.75 0 01-1.061 1.06l-1.06-1.06a.75.75 0 010-1.061zM0 8a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5H.75A.75.75 0 010 8zm13 0a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5h-1.5A.75.75 0 0113 8zM4.22 11.78a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 01-1.061-1.06l1.06-1.061a.75.75 0 011.061 0zm8.486-8.486a.75.75 0 010 1.06l-1.06 1.06a.75.75 0 01-1.061-1.06l1.06-1.06a.75.75 0 011.061 0z"></path></svg>
+      </div>
+      <button class="btn btn-secondary btn-sm" id="btn-clear-workspace">Clear Workspace</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Grid -->
+  <main class="workspace-grid">
+    <!-- Left Column: Code Files & Editor -->
+    <section class="panel editor-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg height="16" viewBox="0 0 16 16" width="16" fill="currentColor"><path d="M4 1.75C4 .784 4.784 0 5.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0114.25 16H5.75A1.75 1.75 0 014 14.25V1.75zm1.75-.25a.25.25 0 00-.25.25v12.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.75h-2.75A1.75 1.75 0 0110 3V.25H5.75z"></path></svg>
+          Source Files
+        </div>
+        <div class="action-bar">
+          <button class="btn btn-primary btn-run" id="btn-run-review">
+            <span class="btn-text">Run Review</span>
+            <span class="spinner" id="review-spinner"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Drag and Drop Target -->
+      <div class="upload-dropzone" id="upload-dropzone">
+        <input type="file" id="file-input" multiple hidden />
+        <div class="dropzone-content">
+          <svg class="upload-icon" height="32" viewBox="0 0 16 16" width="32" fill="currentColor"><path d="M7.47 1.47a.75.75 0 011.06 0l4.25 4.25a.75.75 0 01-1.06 1.06L8.75 3.81V11.25a.75.75 0 01-1.5 0V3.81L4.28 6.78a.75.75 0 11-1.06-1.06l4.25-4.25zM1.75 12.5a.75.75 0 000 1.5h12.5a.75.75 0 000-1.5H1.75z"></path></svg>
+          <p class="dropzone-text">Drag and drop source code files here, or <span class="link-btn" id="browse-trigger">browse</span></p>
+          <span class="dropzone-hint">Supports JS, TS, Python, Java, C++, Go, HTML, CSS</span>
+        </div>
+      </div>
+
+      <!-- File List -->
+      <div class="file-list-container" id="file-list-container">
+        <div class="file-list" id="file-list"></div>
+      </div>
+
+      <!-- VS Code Style Editor Wrapper -->
+      <div class="code-editor-wrapper">
+        <div class="editor-tabs" id="editor-tabs"></div>
+        <div class="code-viewer-container">
+          <div class="line-numbers" id="line-numbers">1</div>
+          <pre class="code-viewer"><code id="code-content">// Select or upload a file to view code contents...</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: AI Analysis Results -->
+    <section class="panel results-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg height="16" viewBox="0 0 16 16" width="16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm9 3a1 1 0 11-2 0 1 1 0 012 0zm-.25-6.25a.75.75 0 00-1.5 0v3.5a.75.75 0 001.5 0v-3.5z"></path></svg>
+          Review Results
+        </div>
+      </div>
+
+      <div class="results-content" id="results-content">
+        <!-- AI Summary Card -->
+        <div class="summary-card" id="summary-card">
+          <div class="summary-header">
+            <h3>Executive Summary</h3>
+            <div class="risk-score-box">
+              <span class="risk-label">Risk Score</span>
+              <span class="risk-value" id="risk-score-value">0</span>
+              <span class="risk-max">/100</span>
+            </div>
+          </div>
+          <p class="summary-text" id="summary-text">No code review executed yet. Upload files and click "Run Review" to begin analysis.</p>
+          
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <span class="metric-count" id="metric-total">0</span>
+              <span class="metric-label">Total Issues</span>
+            </div>
+            <div class="metric-item metric-critical">
+              <span class="metric-count" id="metric-critical">0</span>
+              <span class="metric-label">Critical</span>
+            </div>
+            <div class="metric-item metric-warning">
+              <span class="metric-count" id="metric-warning">0</span>
+              <span class="metric-label">Warnings</span>
+            </div>
+            <div class="metric-item metric-info">
+              <span class="metric-count" id="metric-info">0</span>
+              <span class="metric-label">Info</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Issues List Container -->
+        <div class="issues-container">
+          <h4 class="section-subtitle">Findings & Security Vulnerabilities</h4>
+          <div class="issues-list" id="issues-list">
+            <div class="empty-state">
+              <svg height="40" viewBox="0 0 16 16" width="40" fill="currentColor"><path d="M8 16A8 8 0 108 0a8 8 0 000 16zm3.78-9.72a.75.75 0 00-1.06-1.06L6.75 9.19 5.28 7.72a.75.75 0 00-1.06 1.06l2 2a.75.75 0 001.06 0l4-4z"></path></svg>
+              <p>Ready for code review</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
